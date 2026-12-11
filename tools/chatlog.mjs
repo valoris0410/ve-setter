@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "chats");
 fs.mkdirSync(DIR, { recursive: true });
 const file = n => path.join(DIR, `${String(n).replace(/\D/g, "")}.jsonl`);
-const nowAR = () => new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+const nowAR = () => new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour12: false });
 
 export function logMessage(num, who, text, id = "", extra = {}) {
   const row = { t: new Date().toISOString(), hora: nowAR(), de: who, texto: text, id, ...extra };

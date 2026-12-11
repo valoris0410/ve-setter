@@ -72,7 +72,12 @@ async function textOf(m, num) {
 async function onMessage(m, live) {
   const jid = m.key.remoteJid || "";
   if (!jid || jid.endsWith("@g.us") || jid === "status@broadcast" || jid.endsWith("@newsletter") || jid.endsWith("@broadcast")) return;
-  const num = numOf(m.key);
+  let num = numOf(m.key);
+  if (jid.endsWith("@lid") && num === jid.split("@")[0]) {
+    try { const pn = await sock.signalRepository?.lidMapping?.getPNForLID(jid); if (pn) num = pn.split("@")[0].split(":")[0]; } catch {}
+  }
+  if (live && process.env.DEBUG_KEYS) log(JSON.stringify(m.key));
+  if (live) log(`entró ${m.key.fromMe ? "(nuestro) " : ""}…${num.slice(-4)} ${jid.split("@")[1]} ${m.message ? Object.keys(m.message)[0] : "SIN CONTENIDO stub=" + m.messageStubType}`);
   if (num === VE_NUM) return;
   jidOf.set(num, jid);
   const text = await textOf(m, num);

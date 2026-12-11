@@ -14,13 +14,15 @@ const file = n => path.join(DIR, `${String(n).replace(/\D/g, "")}.jsonl`);
 const nowAR = () => new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour12: false });
 
 export function logMessage(num, who, text, id = "", extra = {}) {
-  const row = { t: new Date().toISOString(), hora: nowAR(), de: who, texto: text, id, ...extra };
+  const when = extra.ts ? new Date(extra.ts * 1000) : new Date(); delete extra.ts;
+  if (id && fs.existsSync(file(num)) && fs.readFileSync(file(num), "utf8").includes(`"id":"${id}"`)) return; // ya estaba
+  const row = { t: when.toISOString(), hora: when.toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour12: false }), de: who, texto: text, id, ...extra };
   fs.appendFileSync(file(num), JSON.stringify(row) + "\n");
 }
 
 function read(num) {
   if (!fs.existsSync(file(num))) return [];
-  return fs.readFileSync(file(num), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l));
+  return fs.readFileSync(file(num), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)).sort((a, b) => a.t.localeCompare(b.t));
 }
 
 if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/")}` || process.argv[1]?.endsWith("chatlog.mjs")) {

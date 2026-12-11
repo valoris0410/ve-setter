@@ -84,14 +84,28 @@ async function onMessage(m, live) {
   if (text == null) return;
   if (m.key.fromMe) {
     if (sentIds.has(m.key.id)) return;
-    logMessage(num, "elvira-app", text, m.key.id);           // Elvira contestó desde el celu
+    logMessage(num, "elvira-app", text, m.key.id, { ts: Number(m.messageTimestamp) || 0 });           // Elvira contestó desde el celu
     return;
   }
-  logMessage(num, num === ELVIRA ? "elvira" : "clienta", text, m.key.id, { nombre: m.pushName || "" });
+  logMessage(num, num === ELVIRA ? "elvira" : "clienta", text, m.key.id, { nombre: m.pushName || "", ts: Number(m.messageTimestamp) || 0 });
   if (!live) return;
   if (ONLY.length && !ONLY.includes(num) && num !== ELVIRA) return;
+  await traerHistorial(num, m);
   const arr = pending.get(num) || []; arr.push(text.slice(0, 300)); pending.set(num, arr);
   schedule();
+}
+
+// La primera vez que escribe alguien, pedirle a WhatsApp la conversación anterior (para no repetir nada)
+const HIST = path.join(ROOT, "data", "historial-ok.json");
+const histOk = new Set(fs.existsSync(HIST) ? JSON.parse(fs.readFileSync(HIST, "utf8")) : []);
+async function traerHistorial(num, m) {
+  if (histOk.has(num)) return;
+  try {
+    await sock.fetchMessageHistory(50, m.key, m.messageTimestamp);
+    await new Promise(r => setTimeout(r, 12000));   // llega por messaging-history.set
+    log(`historial pedido …${num.slice(-4)}`);
+  } catch (e) { log("historial falló:", String(e.message || e).slice(0, 80)); }
+  histOk.add(num); fs.writeFileSync(HIST, JSON.stringify([...histOk]));
 }
 
 function schedule(ms = 30000) {
@@ -125,16 +139,7 @@ async function processQueue() {
   if (pending.size) schedule(5000);
 }
 
-// Rondas programadas (recordatorios / seguimientos) a las 9, 12, 15, 18 y 21 AR
-const rondas = new Set();
-setInterval(async () => {
-  if (MODE !== "run" || ONLY.length || busy) return;
-  const h = arHour(), key = new Date().toISOString().slice(0, 10) + h;
-  if (![9, 12, 15, 18, 21].includes(h) || rondas.has(key)) return;
-  rondas.add(key); busy = true; log("ronda programada");
-  await runClaude("Ronda programada. Seguí CLAUDE.md y el manual: 1) recordatorios de turnos de hoy y mañana que falten, 2) seguimientos S1-S4 que correspondan según el historial, 3) chats donde la clienta habló último y quedó sin respuesta. No mandes nada repetido ni a ciegas.");
-  busy = false; saveState();
-}, 60000);
+// Rondas programadas: NO (recordatorios y seguimientos los hace Claude desde la compu de Valentín, 11-12-2026)
 
 function saveState() {
   if (!process.env.STATE_KEY) return log("sin STATE_KEY: no guardo");
@@ -181,7 +186,7 @@ async function connect() {
   let pidio = false;
 
   sock.ev.on("messaging-history.set", async ({ messages }) => {
-    const desde = Date.now() / 1000 - 21 * 86400;
+    const desde = Date.now() / 1000 - 120 * 86400;
     let n = 0;
     for (const m of messages || []) if (Number(m.messageTimestamp) > desde) { await onMessage(m, false); n++; }
     log(`historial recibido: ${n} mensajes`);
@@ -233,7 +238,7 @@ if (MODE === "run") {
     while (busy) await new Promise(r => setTimeout(r, 5000));
     if (ONLY.length) return;
     busy = true; log("revisión de arranque");
-    await runClaude("Revisión de arranque (el sistema estuvo reiniciándose). Corré `node tools/chatlog.mjs list` y contestá SOLO los chats de las últimas 24 h donde la clienta (o Elvira) habló último y quedó sin respuesta nuestra. Leé cada chat entero antes. No mandes nada repetido.");
+    await runClaude("Revisión de arranque (el sistema estuvo reiniciándose). Corré `node tools/chatlog.mjs list` y contestá SOLO los chats de las últimas 24 h donde la clienta (o Elvira) habló último con algo que pide respuesta (pregunta, pedido, comprobante) y quedó sin respuesta nuestra ni de elvira-app. Leé cada chat entero antes. No mandes nada repetido.");
     busy = false; saveState();
   }, 90000);
   setTimeout(async () => { log("fin del turno"); while (busy) await new Promise(r => setTimeout(r, 5000)); saveState(); process.exit(0); }, RUN_MS);

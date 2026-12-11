@@ -102,9 +102,11 @@ function schedule(ms = 75000) {
 function runClaude(prompt) {
   return new Promise(res => {
     const p = spawn("claude", ["-p", prompt, "--allowedTools", "Bash,Read,Grep,Glob,Edit,Write", "--max-turns", "80"],
-      { cwd: ROOT, stdio: ["ignore", "ignore", "ignore"], env: process.env });
+      { cwd: ROOT, stdio: ["ignore", "ignore", "pipe"], env: process.env });
+    let err = ""; p.stderr.on("data", d => err += d);
     const k = setTimeout(() => p.kill("SIGTERM"), 20 * 60000);
-    p.on("exit", code => { clearTimeout(k); res(code); });
+    p.on("error", e => log("claude no arrancó:", e.message));
+    p.on("exit", code => { clearTimeout(k); if (code) log("claude error:", err.slice(-400).replace(/\s+/g, " ")); res(code); });
   });
 }
 

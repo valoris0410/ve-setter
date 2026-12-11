@@ -226,6 +226,14 @@ if (MODE === "run") {
   setInterval(() => { if (!busy) saveState(); }, 10 * 60000);
   for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { log("corte: guardo"); saveState(); process.exit(0); });
   startApi();
+  // al arrancar: contestar lo que haya quedado sin respuesta durante el reinicio
+  setTimeout(async () => {
+    while (busy) await new Promise(r => setTimeout(r, 5000));
+    if (ONLY.length) return;
+    busy = true; log("revisión de arranque");
+    await runClaude("Revisión de arranque (el sistema estuvo reiniciándose). Corré `node tools/chatlog.mjs list` y contestá SOLO los chats de las últimas 24 h donde la clienta (o Elvira) habló último y quedó sin respuesta nuestra. Leé cada chat entero antes. No mandes nada repetido.");
+    busy = false; saveState();
+  }, 90000);
   setTimeout(async () => { log("fin del turno"); while (busy) await new Promise(r => setTimeout(r, 5000)); saveState(); process.exit(0); }, RUN_MS);
 }
 if (MODE === "link") setTimeout(() => { log("no se vinculó a tiempo"); process.exit(2); }, (Number(process.env.LINK_MINUTES) || 10) * 60000);

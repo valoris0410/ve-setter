@@ -31,7 +31,7 @@ const pending = new Map();    // numero -> [resumen]
 let timer = null, busy = false, sock;
 
 const arHour = () => Number(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires", hour: "numeric", hour12: false })) % 24;
-const silence = () => { const h = arHour(); return h >= 1 && h < 7; };
+const silence = () => false; // contesta 24 h (Valentín, 11-12-2026)
 const numOf = key => {
   const alt = key.remoteJidAlt || key.senderPn || key.participantAlt;
   const j = (alt && alt.includes("@s.whatsapp.net")) ? alt : key.remoteJid;
@@ -216,6 +216,7 @@ async function connect() {
 }
 
 if (MODE === "run") {
+  for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { log("corte: guardo"); saveState(); process.exit(0); });
   startApi();
   setTimeout(async () => { log("fin del turno"); while (busy) await new Promise(r => setTimeout(r, 5000)); saveState(); process.exit(0); }, RUN_MS);
 }

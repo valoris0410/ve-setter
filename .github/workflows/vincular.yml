@@ -1,0 +1,21 @@
+name: Vincular WhatsApp
+on: workflow_dispatch
+concurrency:
+  group: setter-ve
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  vincular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STATE_KEY: ${{ secrets.STATE_KEY }}
+      VE_NUM: "5491178149754"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --silent
+      - run: bash tools/state.sh load
+      - run: node tools/bridge.mjs link

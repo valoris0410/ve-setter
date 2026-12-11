@@ -1,0 +1,40 @@
+name: Setter VE
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"   # respaldo: si no hay uno corriendo, arranca
+concurrency:
+  group: setter-ve
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  setter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      STATE_KEY: ${{ secrets.STATE_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ELVIRA_NUM: ${{ secrets.ELVIRA_NUM }}
+      GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+      CAL_ID: ${{ secrets.CAL_ID }}
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      SOLO_NUMEROS: ${{ vars.SOLO_NUMEROS }}
+      TZ: America/Argentina/Buenos_Aires
+      RUN_MINUTES: "330"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: .github/workflows/setter.yml }
+      - run: pip install -q faster-whisper
+      - run: npm install --silent && npm install -g --silent @anthropic-ai/claude-code
+      - run: bash tools/state.sh load
+      - name: Puente WhatsApp
+        run: node tools/bridge.mjs run
+      - name: Siguiente turno
+        if: always()
+        run: gh workflow run setter.yml --ref main || true

@@ -1,0 +1,11 @@
+{
+  "name": "ve-bot",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@whiskeysockets/baileys": "6.7.24",
+    "googleapis": "^144.0.0",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4"
+  }
+}

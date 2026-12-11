@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+// Puente WhatsApp (dispositivo vinculado) para el setter de VE.
+//   node tools/bridge.mjs link   -> pide código de vinculación para el número de VE y guarda la sesión en auth/
+//   node tools/bridge.mjs run    -> queda escuchando; cuando entra un mensaje despierta a Claude
+// Variables: VE_NUM (549...), ELVIRA_NUM, SOLO_NUMEROS, RUN_MINUTES, CLAUDE_CODE_OAUTH_TOKEN
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, Browsers, fetchLatestBaileysVersion } from "@whiskeysockets/baileys";
+import pino from "pino";
+import { fileURLToPath } from "node:url";
+import { logMessage } from "./chatlog.mjs";
+
+const MODE = process.argv[2] || "run";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const AUTH = path.join(ROOT, "auth");
+const TMP = path.join(ROOT, "tmp"); fs.mkdirSync(TMP, { recursive: true });
+const VE_NUM = (process.env.VE_NUM || "5491178149754").replace(/\D/g, "");
+const ELVIRA = (process.env.ELVIRA_NUM || "").replace(/\D/g, "");
+const ONLY = (process.env.SOLO_NUMEROS || "").split(",").map(s => s.replace(/\D/g, "")).filter(Boolean);
+const RUN_MS = (Number(process.env.RUN_MINUTES) || 340) * 60000;
+const START = Date.now();
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a); // nunca contenido de chats
+
+const LAST = path.join(ROOT, "data", "last.txt"); fs.mkdirSync(path.dirname(LAST), { recursive: true });
+let lastSeen = fs.existsSync(LAST) ? Number(fs.readFileSync(LAST, "utf8")) : Math.floor(Date.now() / 1000);
+const jidOf = new Map();      // numero -> jid para responder
+const sentIds = new Set();    // ids de mensajes que mandamos nosotros
+const pending = new Map();    // numero -> [resumen]
+let timer = null, busy = false, sock;
+
+const arHour = () => Number(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires", hour: "numeric", hour12: false })) % 24;
+const silence = () => { const h = arHour(); return h >= 1 && h < 7; };
+const numOf = key => {
+  const alt = key.remoteJidAlt || key.senderPn || key.participantAlt;
+  const j = (alt && alt.includes("@s.whatsapp.net")) ? alt : key.remoteJid;
+  return j.split("@")[0].split(":")[0];
+};
+
+async function textOf(m, num) {
+  const c = m.message || {};
+  const inner = c.ephemeralMessage?.message || c.viewOnceMessage?.message || c;
+  if (inner.conversation) return inner.conversation;
+  if (inner.extendedTextMessage) return inner.extendedTextMessage.text;
+  if (inner.reactionMessage) return `[reaccionó ${inner.reactionMessage.text || "(quitó)"}]`;
+  if (inner.stickerMessage) return "[sticker]";
+  if (inner.imageMessage || inner.documentMessage) {
+    try {
+      const buf = await downloadMediaMessage(m, "buffer", {});
+      const ext = inner.imageMessage ? "jpg" : (inner.documentMessage.fileName || "doc").split(".").pop();
+      const f = path.join(TMP, `${num}-${m.key.id}.${ext}`); fs.writeFileSync(f, buf);
+      const cap = inner.imageMessage?.caption || inner.documentMessage?.caption || "";
+      return `[${inner.imageMessage ? "imagen" : "documento"} guardado en tmp/${path.basename(f)}] ${cap}`.trim();
+    } catch { return "[imagen/documento que no se pudo descargar]"; }
+  }
+  if (inner.audioMessage) {
+    try {
+      const buf = await downloadMediaMessage(m, "buffer", {});
+      const f = path.join(TMP, `${num}-${m.key.id}.ogg`); fs.writeFileSync(f, buf);
+      const r = spawnSync("python3", [path.join(ROOT, "tools/transcribe.py"), f], { encoding: "utf8", timeout: 240000 });
+      const t = (r.stdout || "").trim();
+      return t ? `[audio] ${t}` : "[audio sin transcribir]";
+    } catch { return "[audio que no se pudo descargar]"; }
+  }
+  if (inner.videoMessage) return `[video] ${inner.videoMessage.caption || ""}`;
+  if (inner.locationMessage) return "[ubicación]";
+  if (inner.contactMessage) return `[contacto] ${inner.contactMessage.displayName || ""}`;
+  return null;
+}
+
+async function onMessage(m, live) {
+  const jid = m.key.remoteJid || "";
+  if (!jid || jid.endsWith("@g.us") || jid === "status@broadcast" || jid.endsWith("@newsletter") || jid.endsWith("@broadcast")) return;
+  const num = numOf(m.key);
+  if (num === VE_NUM) return;
+  jidOf.set(num, jid);
+  const text = await textOf(m, num);
+  if (text == null) return;
+  if (m.key.fromMe) {
+    if (sentIds.has(m.key.id)) return;
+    logMessage(num, "elvira-app", text, m.key.id);           // Elvira contestó desde el celu
+    return;
+  }
+  logMessage(num, num === ELVIRA ? "elvira" : "clienta", text, m.key.id, { nombre: m.pushName || "" });
+  if (!live) return;
+  if (ONLY.length && !ONLY.includes(num) && num !== ELVIRA) return;
+  const arr = pending.get(num) || []; arr.push(text.slice(0, 300)); pending.set(num, arr);
+  schedule();
+}
+
+function schedule(ms = 75000) {
+  clearTimeout(timer);
+  timer = setTimeout(processQueue, ms);
+}
+
+function runClaude(prompt) {
+  return new Promise(res => {
+    const p = spawn("claude", ["-p", prompt, "--allowedTools", "Bash,Read,Grep,Glob,Edit,Write", "--max-turns", "80"],
+      { cwd: ROOT, stdio: ["ignore", "ignore", "ignore"], env: process.env });
+    const k = setTimeout(() => p.kill("SIGTERM"), 20 * 60000);
+    p.on("exit", code => { clearTimeout(k); res(code); });
+  });
+}
+
+async function processQueue() {
+  if (busy) return schedule(30000);
+  if (!pending.size) return;
+  if (silence()) return schedule(10 * 60000);
+  busy = true;
+  const items = [...pending.entries()]; pending.clear();
+  const resumen = items.map(([n, a]) => `- ${n === ELVIRA ? "ELVIRA (tu jefa)" : n}: ${a.join(" | ")}`).join("\n");
+  log(`despierto a Claude por ${items.length} chat(s)`);
+  const code = await runClaude(`Entraron estos mensajes de WhatsApp (ya están guardados en el historial):\n\n${resumen}\n\nSeguí CLAUDE.md: leé el manual, leé cada chat entero y contestá como Valentina. Actualizá lo que corresponda.`);
+  log(`Claude terminó (${code})`);
+  busy = false;
+  saveState();
+  if (pending.size) schedule(5000);
+}
+
+// Rondas programadas (recordatorios / seguimientos) a las 9, 12, 15, 18 y 21 AR
+const rondas = new Set();
+setInterval(async () => {
+  if (MODE !== "run" || ONLY.length || busy) return;
+  const h = arHour(), key = new Date().toISOString().slice(0, 10) + h;
+  if (![9, 12, 15, 18, 21].includes(h) || rondas.has(key)) return;
+  rondas.add(key); busy = true; log("ronda programada");
+  await runClaude("Ronda programada. Seguí CLAUDE.md y el manual: 1) recordatorios de turnos de hoy y mañana que falten, 2) seguimientos S1-S4 que correspondan según el historial, 3) chats donde la clienta habló último y quedó sin respuesta. No mandes nada repetido ni a ciegas.");
+  busy = false; saveState();
+}, 60000);
+
+function saveState() {
+  if (!process.env.STATE_KEY) return log("sin STATE_KEY: no guardo");
+  const r = spawnSync("bash", [path.join(ROOT, "tools/state.sh"), "save"], { cwd: ROOT, encoding: "utf8" });
+  log("estado guardado", r.status);
+}
+
+// API local para tools/wa.mjs
+function startApi() {
+  http.createServer((req, res) => {
+    let b = ""; req.on("data", d => b += d);
+    req.on("end", async () => {
+      try {
+        const q = JSON.parse(b || "{}");
+        const num = String(q.to || "").replace(/\D/g, "");
+        const jid = jidOf.get(num) || `${num}@s.whatsapp.net`;
+        let sent;
+        if (req.url === "/send") {
+          await sock.sendPresenceUpdate("composing", jid);
+          await new Promise(r => setTimeout(r, Math.min(8000, 1500 + q.text.length * 40)));
+          sent = await sock.sendMessage(jid, { text: q.text });
+          await sock.sendPresenceUpdate("paused", jid);
+        } else if (req.url === "/image") {
+          sent = await sock.sendMessage(jid, { image: fs.readFileSync(path.resolve(ROOT, q.path)), caption: q.caption || "" });
+        } else if (req.url === "/read") {
+          const keys = (q.ids || []).map(id => ({ remoteJid: jid, id, fromMe: false }));
+          if (keys.length) await sock.readMessages(keys);
+        } else if (req.url === "/react") {
+          sent = await sock.sendMessage(jid, { react: { text: q.emoji, key: { remoteJid: jid, id: q.id, fromMe: false } } });
+        } else throw new Error("ruta");
+        if (sent?.key?.id) sentIds.add(sent.key.id);
+        res.end(JSON.stringify({ ok: true, id: sent?.key?.id }));
+      } catch (e) { res.statusCode = 500; res.end(JSON.stringify({ ok: false, error: String(e.message || e) })); }
+    });
+  }).listen(7777, "127.0.0.1");
+}
+
+async function connect() {
+  const { state, saveCreds } = await useMultiFileAuthState(AUTH);
+  const { version } = await fetchLatestBaileysVersion();
+  sock = makeWASocket({ version, auth: state, logger: pino({ level: "silent" }), browser: Browsers.macOS("Chrome"), markOnlineOnConnect: false, syncFullHistory: false });
+  sock.ev.on("creds.update", saveCreds);
+
+  let pidio = false;
+
+  sock.ev.on("messaging-history.set", async ({ messages }) => {
+    const desde = Date.now() / 1000 - 21 * 86400;
+    let n = 0;
+    for (const m of messages || []) if (Number(m.messageTimestamp) > desde) { await onMessage(m, false); n++; }
+    log(`historial recibido: ${n} mensajes`);
+  });
+  sock.ev.on("messages.upsert", async ({ messages, type }) => {
+    for (const m of messages) {
+      const ts = Number(m.messageTimestamp) || 0;
+      await onMessage(m, type === "notify" || ts > lastSeen);
+      if (ts > lastSeen) { lastSeen = ts; fs.writeFileSync(LAST, String(ts)); }
+    }
+  });
+  sock.ev.on("connection.update", async ({ connection, lastDisconnect, qr }) => {
+    if (qr && MODE === "link" && process.env.USE_QR) {
+      const QR = (await import("qrcode")).default;
+      const img = await QR.toDataURL(qr, { width: 420, margin: 2 });
+      fs.writeFileSync(path.join(ROOT, "vincular-qr.html"), `<html><head><meta http-equiv="refresh" content="4"></head><body style="text-align:center;font-family:sans-serif"><h2>Escanear con el WhatsApp de Elvira</h2><p>Dispositivos vinculados → Vincular un dispositivo</p><img src="${img}"><p>Se actualiza solo</p></body></html>`);
+      log("QR nuevo");
+    }
+    if (qr && MODE === "link" && !process.env.USE_QR && !pidio && !sock.authState.creds.registered) {
+      pidio = true;
+      const code = await sock.requestPairingCode(VE_NUM);
+      log(`CODIGO DE VINCULACION: ${code.slice(0, 4)}-${code.slice(4)}`);
+      fs.writeFileSync(path.join(TMP, "codigo.txt"), code);
+    }
+    if (qr && MODE === "run") { log("SIN SESION: hay que vincular"); process.exit(3); }
+    if (connection === "open") {
+      log("conectado");
+      if (MODE === "link") fs.writeFileSync(path.join(ROOT, "vincular-qr.html"), "<h1 style='font-family:sans-serif;text-align:center;margin-top:80px'>✅ Vinculado. Ya podés cerrar esto</h1>");
+      if (MODE === "link") setTimeout(() => { saveState(); process.exit(0); }, 90000); // espera el historial
+    }
+    if (connection === "close") {
+      const code = lastDisconnect?.error?.output?.statusCode;
+      log("desconectado", code);
+      if (MODE === "link" && code !== DisconnectReason.restartRequired && !sock.authState.creds.me) { fs.rmSync(AUTH, { recursive: true, force: true }); log("código vencido, pido otro"); return setTimeout(connect, 3000); }
+      if (code === DisconnectReason.loggedOut) { log("SESION CERRADA: hay que vincular de nuevo"); process.exit(3); }
+      setTimeout(connect, 5000);
+    }
+  });
+}
+
+if (MODE === "run") {
+  startApi();
+  setTimeout(async () => { log("fin del turno"); while (busy) await new Promise(r => setTimeout(r, 5000)); saveState(); process.exit(0); }, RUN_MS);
+}
+if (MODE === "link") setTimeout(() => { log("no se vinculó a tiempo"); process.exit(2); }, (Number(process.env.LINK_MINUTES) || 10) * 60000);
+connect();

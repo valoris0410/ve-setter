@@ -1,0 +1,8 @@
+node_modules/
+tmp/
+auth/
+data/
+docs/
+*.ogg
+service-account*.json
+vincular-qr.html

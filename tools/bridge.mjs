@@ -215,7 +215,10 @@ async function connect() {
   });
 }
 
+process.on("unhandledRejection", e => log("error ignorado:", String(e?.message || e).slice(0, 120)));
+process.on("uncaughtException", e => log("excepción ignorada:", String(e?.message || e).slice(0, 120)));
 if (MODE === "run") {
+  setInterval(() => { if (!busy) saveState(); }, 10 * 60000);
   for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { log("corte: guardo"); saveState(); process.exit(0); });
   startApi();
   setTimeout(async () => { log("fin del turno"); while (busy) await new Promise(r => setTimeout(r, 5000)); saveState(); process.exit(0); }, RUN_MS);

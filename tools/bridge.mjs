@@ -94,7 +94,7 @@ async function onMessage(m, live) {
   schedule();
 }
 
-function schedule(ms = 75000) {
+function schedule(ms = 30000) {
   clearTimeout(timer);
   timer = setTimeout(processQueue, ms);
 }

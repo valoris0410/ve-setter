@@ -17,9 +17,8 @@ jobs:
       STATE_KEY: ${{ secrets.STATE_KEY }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ELVIRA_NUM: ${{ secrets.ELVIRA_NUM }}
-      GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
-      CAL_ID: ${{ secrets.CAL_ID }}
-      SHEET_ID: ${{ secrets.SHEET_ID }}
+      GAS_URL: ${{ secrets.GAS_URL }}
+      GAS_KEY: ${{ secrets.GAS_KEY }}
       SOLO_NUMEROS: ${{ vars.SOLO_NUMEROS }}
       TZ: America/Argentina/Buenos_Aires
       RUN_MINUTES: "330"

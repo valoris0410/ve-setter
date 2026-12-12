@@ -6,6 +6,8 @@ F=state/estado.enc
 if [ "$1" = "load" ]; then
   [ -f "$F" ] || { echo "sin estado"; exit 0; }
   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY -in "$F" | tar xz
+  # docs.enc = documentos vigentes subidos desde la compu (pisan la copia vieja del estado)
+  if [ -f state/docs.enc ]; then rm -rf docs; openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY -in state/docs.enc | tar xz; echo "docs actualizados"; fi
   echo "estado cargado"
 elif [ "$1" = "save" ]; then
   mkdir -p state auth data docs

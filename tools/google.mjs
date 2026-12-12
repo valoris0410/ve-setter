@@ -5,6 +5,9 @@
 //   node tools/google.mjs cal-create '<título>' <inicio> <fin> '<descripción>' [color 1-11]
 //   node tools/google.mjs cal-title <eventId> '<nuevo título>'
 //   node tools/google.mjs cal-delete <eventId>
+//   node tools/google.mjs cal-full <desde> <hasta>     (JSON con color y descripción)
+//   node tools/google.mjs cal-set <eventId> '<título o vacío>' '<descripción completa o vacío>' [color]
+//   Colores: 3 violeta 35.000 · 2 lima 42.000 · 10 albahaca 45.000 · 7 turquesa 50.000 · 11 rojo no se sabe · 5 amarillo especial
 // Planilla:
 //   node tools/google.mjs sheet-get '<rango>'          ej. 'Clientas!A1:Q200'
 //   node tools/google.mjs sheet-find '<texto>'         busca número o nombre en Clientas

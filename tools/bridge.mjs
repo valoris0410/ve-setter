@@ -38,9 +38,26 @@ const numOf = key => {
   return j.split("@")[0].split(":")[0];
 };
 
+// Código del anuncio de Meta del que vino la clienta (tarjeta "Anuncio" del 1er mensaje)
+function adOf(inner) {
+  const ci = Object.values(inner || {}).find(v => v && typeof v === "object" && v.contextInfo)?.contextInfo;
+  const ad = ci?.externalAdReply; if (!ad) return null;
+  const txt = [ad.title, ad.body, ad.sourceUrl].filter(Boolean).join(" | ");
+  const t = txt.toLowerCase();
+  const codigo = /pdrn/.test(t) ? "F1-42" : /2\s*x\s*1|vienen dos|pagan una/.test(t) ? "F3-42" : /limpieza/.test(t) ? "F2-42" : "anuncio sin identificar";
+  return { codigo, txt: txt.slice(0, 200), id: ad.sourceId || ad.ctwaClid || "" };
+}
+
 async function textOf(m, num) {
   const c = m.message || {};
   const inner = c.ephemeralMessage?.message || c.viewOnceMessage?.message || c;
+  const t = await textOf0(m, num, inner);
+  const ad = adOf(inner);
+  if (t != null && ad) return `[VINO DEL ANUNCIO ${ad.codigo}: ${ad.txt}${ad.id ? " · id " + ad.id : ""}] ${t}`;
+  return t;
+}
+
+async function textOf0(m, num, inner) {
   if (inner.conversation) return inner.conversation;
   if (inner.extendedTextMessage) return inner.extendedTextMessage.text;
   if (inner.reactionMessage) return `[reaccionó ${inner.reactionMessage.text || "(quitó)"}]`;

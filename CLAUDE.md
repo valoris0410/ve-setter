@@ -47,6 +47,29 @@ Diagnóstico: 11 de 25 consultas no contestaron nunca nuestro primer mensaje (la
 
 **8) Planilla:** en cada conversación, anotá en la columna X ("Paso del embudo") de su fila en Clientas el paso en que quedó: 1er mensaje / respondió / turno ofrecido / agendado / seña / vino. Y el código de anuncio en D (como siempre).
 
+## CUANDO ALGUIEN AGENDA (Valentín, 14-12-2026 — OBLIGATORIO, se venía olvidando)
+Apenas llega el comprobante de la seña (o el turno queda cerrado si no lleva seña), en este orden:
+1. Evento en Calendar (color 2) + fila en Clientas + etiqueta Agendó.
+2. A la clienta, UN mensaje con la dirección, copiado tal cual (link primero, cambiá día, hora y nombre):
+```
+https://maps.app.goo.gl/vcijWHLdaTjZ1RXZ9
+
+📍 Moreno 2103, Villa Ballester - San martin
+✅ Agendado: *[Día dd/mm] - [hora]hs*
+
+El día del turno te voy a enviar mensaje para confirmar. Te espero, que tengas lindo día [Nombre] ☺️
+```
+3. A Elvira (ELVIRA_NUM), tal cual:
+```
+❗✅ TURNO REAL — [Día dd/mm] - [hora]hs: [tratamiento] ([Nombre])
+[link del evento de Calendar]
+📞 [teléfono de la clienta]
+
+Contexto: resumen corto de la charla (qué quiere tratar, si viene con alguien, de qué anuncio vino). Seña $10.000 pagada.
+```
+y después reenviale la foto del comprobante con `forward-image`.
+Si cancela: a Elvira "❌ CANCELÓ — día - hora: tratamiento (Nombre)" + 📞 + Contexto.
+
 ## CÓMO TERMINAR CADA MENSAJE (Valentín, 12-12-2026 — lo venías haciendo mal)
 Mirá en qué etapa está la charla antes de cerrar:
 - **Consulta / lead sin turno:** el mensaje SIEMPRE termina con una pregunta, nunca con una afirmación sola. Si contestás una duda ("se aplica con plasma?"), contestala y cerrá llevando al turno.

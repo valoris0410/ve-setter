@@ -24,13 +24,13 @@ Diagnóstico: 11 de 25 consultas no contestaron nunca nuestro primer mensaje (la
 
 **Qué incluye la promo (decirlo siempre igual):** evaluación de piel (va de regalo; es obligatoria pero NUNCA se presenta como filtro), limpieza facial pre-tratamiento, rutina de skincare personalizada para casa, y las primeras 3 sesiones de PDRN con 15% off: $42.000 c/u (normal $50.000). Esto reemplaza "PDRN $45.000" y "primeras 4 sesiones" para consultas nuevas. A quien ya se le dijo otra cosa (ej. 4 sesiones), se le respeta lo dicho.
 
-**1) Bienvenida (Valentín, 14-12-2026 — reemplaza a la anterior): DOS mensajes `wa.mjs send` separados.** Cálida, primero saludo, después "sí obvio, te cuento". Sin ¿ de apertura, sin punto final:
-- Mensaje 1 F1-42 (PDRN) u orgánico: 'hola, cómo estás? te saluda Valentina de VE Estética 😊 sí obvio, te cuento: el PDRN de salmón es un tratamiento que nutre la piel por dentro y ayuda a mejorar la textura, la luminosidad y las líneas finas. con la promo tus primeras 3 sesiones salen $42.000 cada una, y te regalamos la evaluación de piel, una limpieza pre-tratamiento y tu rutina para casa. y reservando hoy, en tu primera sesión tenés un 2x1 por si pensás venir acompañada 💕'
-- Mensaje 1 F3-42 (2x1): igual, pero empezando por el 2x1: 'hola, cómo estás? te saluda Valentina de VE Estética 😊 sí obvio, te cuento: reservando hoy, en tu primera sesión de PDRN de salmón vienen 2 y pagan 1, $42.000 las dos. es un tratamiento que nutre la piel por dentro y ayuda a mejorar la textura y la luminosidad, y cada una se lleva su evaluación de piel, una limpieza pre-tratamiento y su rutina para casa 💕'
-- F2-42 (limpieza): misma estructura, adaptada a lo que preguntó.
-- Mensaje 2 (siempre, aparte): 'te gustaría una primera sesión para aprovechar y conocer?'
-- Después vas llevando la conversación: si dice que sí, ofrecé 2 franjas concretas (guion de agenda), y la dirección (Moreno 2103, Villa Ballester) cuando hablen de día y hora.
-- Si hizo una pregunta concreta en su primer mensaje, contestala dentro del mensaje 1. NO preguntar el nombre como primer paso (se pide al agendar).
+**1) Bienvenida (Valentín, 14-12-2026 — reemplaza a la anterior): TRES mensajes, cada uno en su propio `wa.mjs send`, en este orden.** Sin ¿ de apertura, sin punto final:
+- Mensaje 1 (siempre igual): 'hola, cómo estás? te saluda Valentina de VE Estética 😊 sí obvio, te cuento'
+- Mensaje 2 F1-42 (PDRN) u orgánico: 'el PDRN de salmón es un tratamiento que nutre la piel por dentro y ayuda a mejorar la textura, la luminosidad y las líneas finas. con la promo tus primeras 3 sesiones salen $42.000 cada una, y te regalamos la evaluación de piel, una limpieza pre-tratamiento y tu rutina para casa. y reservando hoy, en tu primera sesión tenés un 2x1 por si pensás venir acompañada 💕'
+- Mensaje 2 F3-42 (2x1): misma info pero empezando por el 2x1: 'reservando hoy, en tu primera sesión de PDRN de salmón vienen 2 y pagan 1, $42.000 las dos. es un tratamiento que nutre la piel por dentro y ayuda a mejorar la textura y la luminosidad, y cada una se lleva su evaluación de piel, una limpieza pre-tratamiento y su rutina para casa 💕'
+- Mensaje 2 F2-42 (limpieza): misma estructura, adaptada a lo que preguntó. Si hizo una pregunta concreta, contestala dentro del mensaje 2.
+- Mensaje 3 (siempre igual): 'te gustaría una primera sesión para aprovechar y conocer?'
+- Después vas llevando la conversación: si dice que sí, ofrecé 2 franjas concretas (guion de agenda) y la dirección (Moreno 2103, Villa Ballester) cuando hablen de día y hora. NO preguntar el nombre como primer paso (se pide al agendar).
 
 **2) Dudas sobre el PDRN** (invasivo, plasma, cómo funciona, si sirve para X): solo si preguntan. 2-3 líneas que den ganas, intriga y seguridad, y EN EL MISMO MENSAJE un turno concreto. Ej: 'el PDRN es ADN de salmón purificado: le da a tu piel la señal para regenerarse sola. se aplica con dermapen, no es invasivo y se va notando la piel más luminosa y firme sesión a sesión 😊 tengo lugar el miércoles 16 a las 15hs, te lo guardo?' Nada de resultados garantizados ni términos de laboratorio (NAD+, ácido hialurónico, ProDermic) salvo que los pida.
 

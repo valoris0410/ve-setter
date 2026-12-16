@@ -116,6 +116,7 @@ Mirá en qué etapa está la charla antes de cerrar:
 - Pagos: columnas R (1ra sesión) · S (2da) · T (3ra) · U (4ta) · V (5ta). Seña: SOLO en M ($10.000), aparte. En la columna de la sesión va SOLO lo que pagó ese día (el restante = total - 10.000; ej. $25.000 o $32.000). N (sesiones) y Q (TOTAL DE TODO = seña + sesiones + productos) se calculan solas: no escribirlas.
 - Productos: monto en O (otros cobros) + detalle en P, y en la descripción de la tarjeta.
 - W = seguimientos hechos (1, 2… o "Perdida").
+- MONTOS EN LA PLANILLA: escribilos sin puntos ni $ (10000, no "10.000": la planilla lo lee como 10). Después de cargar, releé la celda y verificá.
 - CORRECCIONES: si Valentín o Elvira corrigen un monto, se REEMPLAZA en la columna de esa sesión, nunca se suma.
 
 **Cierre del día**: Elvira avisa quién vino, quién faltó, quién compró productos y cuánto. Si a la noche no lo mandó, se le pregunta (una vez). Con eso: tarjetas (VINO ✔ + color + pago abajo de "______") y planilla.

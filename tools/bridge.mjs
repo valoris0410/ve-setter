@@ -31,6 +31,9 @@ const pending = new Map();    // numero -> [resumen]
 let timer = null, busy = false, sock;
 
 const arHour = () => Number(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires", hour: "numeric", hour12: false })) % 24;
+// NO CONTESTAR NUNCA (Valentín, 16-12-2026): ni el bot ni nadie le escribe. Solo últimos 4 dígitos.
+const BLOQUEADOS = ["8833"];
+const bloqueado = n => BLOQUEADOS.some(b => String(n).endsWith(b));
 const silence = () => false; // contesta 24 h (Valentín, 11-12-2026)
 const numOf = key => {
   const alt = key.remoteJidAlt || key.senderPn || key.participantAlt;
@@ -107,6 +110,7 @@ async function onMessage(m, live) {
   logMessage(num, num === ELVIRA ? "elvira" : "clienta", text, m.key.id, { nombre: m.pushName || "", ts: Number(m.messageTimestamp) || 0 });
   if (!live) return;
   if (ONLY.length && !ONLY.includes(num) && num !== ELVIRA) return;
+  if (bloqueado(num)) { log(`bloqueado …${num.slice(-4)} (no se contesta)`); return; }
   await traerHistorial(num, m);
   const arr = pending.get(num) || []; arr.push(text.slice(0, 300)); pending.set(num, arr);
   schedule();
@@ -172,6 +176,7 @@ function startApi() {
       try {
         const q = JSON.parse(b || "{}");
         const num = String(q.to || "").replace(/\D/g, "");
+        if (bloqueado(num)) throw new Error("número bloqueado: no se le escribe");
         const jid = jidOf.get(num) || `${num}@s.whatsapp.net`;
         let sent;
         if (req.url === "/send") {

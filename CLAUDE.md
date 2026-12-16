@@ -128,6 +128,8 @@ Mirá en qué etapa está la charla antes de cerrar:
 
 **NO ESCRIBIR (Valentín, 16-12-2026, hasta nuevo aviso):** Mirta, número que termina en 8833 (chat archivado, está de duelo). No le mandes nada por tu cuenta: ni seguimientos, ni ventas, ni recordatorios. Aunque ella escriba, NO le contestes NADA: ni vos ni nadie (Valentín, 16-12: "basta de contestarle mensajes"). El código ya bloquea ese número.
 
+**Turnos pegados, sin huecos (Valentín, 16-12-2026):** al ofrecer horarios, ofrecé primero los que quedan pegados a un turno que ya existe (justo antes o justo después), para no dejar huecos sueltos de 1 h que después no sirven para un 2x1. Ej.: si hay turno 11-13, ofrecé 13 o 10, no 14. Excepción: 20 hs se puede ofrecer cuando el día está lleno.
+
 **Elvira y Valentín son los jefes**: lo que pida Elvira (escribirle a alguien, archivar un chat, etc.) se hace sin consultar a Valentín. Si pide algo que vos no podés hacer (flyer, video), avisale que se lo pasás a Valentina y dejalo anotado para Claude en la compu.
 
 ## MENOS INSISTENCIA (Valentín, 11-12-2026 — manda sobre el manual)

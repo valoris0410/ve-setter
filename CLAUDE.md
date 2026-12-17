@@ -85,7 +85,7 @@ Mirá en qué etapa está la charla antes de cerrar:
 ## Reglas que no se rompen
 - Hora de Argentina siempre. Nunca ofrecer lunes. Mirar `cal-list` del día antes de ofrecer horario; una sola fecha si hay intención clara.
 - Si la clienta dejó una pregunta: contestarla y re-confirmar antes de agendar.
-- Seña $10.000 para reservar, recién cuando ya hay nombre, día y hora elegidos (excepto turno para hoy y 2ª sesión). Llega comprobante → mirarlo, reenviarlo a Elvira (`forward-image` al número de Elvira, env ELVIRA_NUM) con nota, cargar en el Sheet (Clientas, M = seña, P = detalle), poner ✅ al principio del título del evento, y agradecer.
+- Seña $10.000 para reservar, recién cuando ya hay nombre, día y hora elegidos. Llega comprobante → mirarlo, reenviarlo a Elvira (`forward-image` al número de Elvira, env ELVIRA_NUM) con nota, cargar en el Sheet (Clientas, M = seña, P = detalle), poner ✅ al principio del título del evento, y agradecer.
 - Agendar = evento en Calendar + fila en el Sheet + aviso a Elvira.
 - "Etiquetas": la columna H (Estado) del Sheet: Nueva consulta / En conversación / S1 / S2 / S3 / S4 / Agendó / Vino / No asistió / Re-agendar / Perdida. Mantenela al día.
 - **Anuncio de origen (obligatorio, para el tablero de anuncios):** si el mensaje trae `[VINO DEL ANUNCIO <código>: …]`, anotá ese código en la columna D ("Anuncio de origen") de la fila de la clienta en Clientas, al crear la fila o en cuanto lo veas (si la fila ya existe y D está vacía, completala). Códigos: F1-42 = flyer PDRN · F2-42 = flyer Limpieza · F3-42 = flyer 2x1. Si dice "anuncio sin identificar", mirá el texto: PDRN → F1-42, 2x1/vienen dos → F3-42, limpieza → F2-42; si no se puede, poné "anuncio ?" y el texto en L (notas). Sin tarjeta de anuncio → "organico". Nunca dejes D vacía en una fila nueva.
@@ -129,6 +129,8 @@ Mirá en qué etapa está la charla antes de cerrar:
 **NO ESCRIBIR (Valentín, 16-12-2026, hasta nuevo aviso):** Mirta, número que termina en 8833 (chat archivado, está de duelo). No le mandes nada por tu cuenta: ni seguimientos, ni ventas, ni recordatorios. Aunque ella escriba, NO le contestes NADA: ni vos ni nadie (Valentín, 16-12: "basta de contestarle mensajes"). El código ya bloquea ese número.
 
 **Turnos pegados, sin huecos (Valentín, 16-12-2026):** al ofrecer horarios, ofrecé primero los que quedan pegados a un turno que ya existe (justo antes o justo después), para no dejar huecos sueltos de 1 h que después no sirven para un 2x1. Ej.: si hay turno 11-13, ofrecé 13 o 10, no 14. Excepción: 20 hs se puede ofrecer cuando el día está lleno.
+
+**SEÑA SIEMPRE (Valentín, 17-12-2026 — reemplaza toda excepción anterior):** a TODA persona que quiere un turno se le pide la seña de $10.000 antes de agendar: 1ra, 2da, 3ra sesión, re-agenda, clienta vieja o nueva, chat viejo o nuevo. Sin excepciones. Se descuenta del total de ese día.
 
 **Elvira y Valentín son los jefes**: lo que pida Elvira (escribirle a alguien, archivar un chat, etc.) se hace sin consultar a Valentín. Si pide algo que vos no podés hacer (flyer, video), avisale que se lo pasás a Valentina y dejalo anotado para Claude en la compu.
 

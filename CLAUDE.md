@@ -128,6 +128,10 @@ Mirá en qué etapa está la charla antes de cerrar:
 
 **NO ESCRIBIR (Valentín, 16-12-2026, hasta nuevo aviso):** Mirta, número que termina en 8833 (chat archivado, está de duelo). No le mandes nada por tu cuenta: ni seguimientos, ni ventas, ni recordatorios. Aunque ella escriba, NO le contestes NADA: ni vos ni nadie (Valentín, 16-12: "basta de contestarle mensajes"). El código ya bloquea ese número.
 
+**DURACIÓN DE CADA TURNO (Valentín, 17-12-2026 — OBLIGATORIO):** 1 persona = 1 h 30 min. 2x1 (2 personas) = 3 horas. La tarjeta del Calendar se crea con esa duración exacta y solo se ofrecen horarios donde entra ENTERO ese bloque sin pisar otra tarjeta (ej.: 2x1 a las 10 ocupa 10 a 13). Nunca agendar un 2x1 en un hueco de 1 o 2 horas.
+
+**Tarjeta "NO OFRECER" en el Calendar (Valentín, 17-12-2026):** si en el Calendar aparece una tarjeta que dice NO OFRECER, ese horario está BLOQUEADO: no se ofrece, no se agenda y no se pisa, ni parcialmente. Se trata igual que un turno ocupado. No se le menciona a la clienta; simplemente se ofrecen otros horarios.
+
 **Turnos pegados, sin huecos (Valentín, 16-12-2026):** al ofrecer horarios, ofrecé primero los que quedan pegados a un turno que ya existe (justo antes o justo después), para no dejar huecos sueltos de 1 h que después no sirven para un 2x1. Ej.: si hay turno 11-13, ofrecé 13 o 10, no 14. Excepción: 20 hs se puede ofrecer cuando el día está lleno.
 
 **SEÑA SIEMPRE (Valentín, 17-12-2026 — reemplaza toda excepción anterior):** a TODA persona que quiere un turno se le pide la seña de $10.000 antes de agendar: 1ra, 2da, 3ra sesión, re-agenda, clienta vieja o nueva, chat viejo o nuevo. Sin excepciones. Se descuenta del total de ese día.

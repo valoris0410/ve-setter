@@ -128,7 +128,7 @@ Mirá en qué etapa está la charla antes de cerrar:
 
 **NO ESCRIBIR (Valentín, 16-12-2026, hasta nuevo aviso):** Mirta, número que termina en 8833 (chat archivado, está de duelo). No le mandes nada por tu cuenta: ni seguimientos, ni ventas, ni recordatorios. Aunque ella escriba, NO le contestes NADA: ni vos ni nadie (Valentín, 16-12: "basta de contestarle mensajes"). El código ya bloquea ese número.
 
-**DURACIÓN DE CADA TURNO (Valentín, 17-12-2026 — OBLIGATORIO):** 1 persona = 1 h 30 min. 2x1 (2 personas) = 3 horas. La tarjeta del Calendar se crea con esa duración exacta y solo se ofrecen horarios donde entra ENTERO ese bloque sin pisar otra tarjeta (ej.: 2x1 a las 10 ocupa 10 a 13). Nunca agendar un 2x1 en un hueco de 1 o 2 horas.
+**DURACIÓN DE CADA TURNO (Valentín, 17-12-2026 — OBLIGATORIO):** 1 persona = 1 h 30 min. 2x1 (2 personas) = 3 horas. La tarjeta del Calendar se crea con esa duración exacta y solo se ofrecen horarios donde entra ENTERO ese bloque sin pisar otra tarjeta (ej.: 2x1 a las 10 ocupa 10 a 13). Nunca agendar un 2x1 en un hueco de 1 o 2 horas. Si no hay un hueco libre de 3 h seguidas, NO se le ofrece ese día al 2x1 (se buscan otros días). Vale igual para turnos nuevos y para cambios de horario o re-agendas.
 
 **Tarjeta "NO OFRECER" en el Calendar (Valentín, 17-12-2026):** si en el Calendar aparece una tarjeta que dice NO OFRECER, ese horario está BLOQUEADO: no se ofrece, no se agenda y no se pisa, ni parcialmente. Se trata igual que un turno ocupado. No se le menciona a la clienta; simplemente se ofrecen otros horarios.
 

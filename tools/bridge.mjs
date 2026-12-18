@@ -32,7 +32,7 @@ let timer = null, busy = false, sock;
 
 const arHour = () => Number(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires", hour: "numeric", hour12: false })) % 24;
 // NO CONTESTAR NUNCA (Valentín, 16-12-2026): ni el bot ni nadie le escribe. Solo últimos 4 dígitos.
-const BLOQUEADOS = ["8833"];
+const BLOQUEADOS = ["8833", "33420983"]; // 8833 Mirta (duelo) · 33420983 Virginia (esperar respuesta de Elvira, 17-12)
 const bloqueado = n => BLOQUEADOS.some(b => String(n).endsWith(b));
 const silence = () => false; // contesta 24 h (Valentín, 11-12-2026)
 const numOf = key => {

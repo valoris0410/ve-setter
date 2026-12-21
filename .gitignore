@@ -1,3 +1,4 @@
+# (no subir: sesión, chats y documentos van cifrados en state/)
 node_modules/
 tmp/
 auth/

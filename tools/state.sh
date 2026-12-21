@@ -16,6 +16,11 @@ elif [ "$1" = "save" ]; then
   git add "$F" >/dev/null 2>&1 || true
   if ! git diff --cached --quiet; then
     git -c user.name=ve-bot -c user.email=ve-bot@users.noreply.github.com commit -qm "estado" 
-    for i in 1 2 3; do git push -q && break; git pull -q --rebase -X theirs; done
+    # Si el push falla (alguien subió algo), traer lo nuevo sin trabarse por archivos editados a medias
+    for i in 1 2 3 4 5; do
+      git push -q && break
+      git rebase --abort >/dev/null 2>&1 || true
+      git pull -q --rebase --autostash -X theirs || { git rebase --abort >/dev/null 2>&1 || true; sleep 3; }
+    done
   fi
 fi

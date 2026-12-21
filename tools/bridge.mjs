@@ -166,6 +166,7 @@ function saveState() {
   if (!process.env.STATE_KEY) return log("sin STATE_KEY: no guardo");
   const r = spawnSync("bash", [path.join(ROOT, "tools/state.sh"), "save"], { cwd: ROOT, encoding: "utf8" });
   log("estado guardado", r.status);
+  if (r.status) log("guardado falló:", String(r.stderr || "").trim().split("\n").slice(-3).join(" | ").slice(0, 300));
 }
 
 // API local para tools/wa.mjs

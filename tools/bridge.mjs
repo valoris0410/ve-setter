@@ -164,7 +164,20 @@ async function processQueue() {
   if (pending.size) schedule(5000);
 }
 
-// Rondas programadas: NO (recordatorios y seguimientos los hace Claude desde la compu de Valentín, 11-12-2026)
+// Rondas de SEGUIMIENTO (Valentín, 24-12-2026: "que el bot lo siga haciendo, no de forma masiva, así se hace con la compu apagada").
+// A las 10, 12, 14, 16 y 18 (hora AR), una ronda chica. No domingos, ni 25/12 ni 1/1. Recordatorios de turno: siguen sin ser del bot.
+const RONDAS = [10, 12, 14, 16, 18];
+const hechas = new Set();
+function arDate() { return new Date(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" })); }
+async function rondaSeguimientos() {
+  const d = arDate(), h = d.getHours(), key = `${d.toDateString()} ${h}`;
+  if (!RONDAS.includes(h) || hechas.has(key) || busy || pending.size || ONLY.length) return;
+  if (d.getDay() === 0 || (d.getMonth() === 11 && d.getDate() === 25) || (d.getMonth() === 0 && d.getDate() === 1)) return;
+  hechas.add(key); busy = true; log(`ronda de seguimientos ${h}hs`);
+  await runClaude("RONDA DE SEGUIMIENTOS. Seguí la sección 'RONDAS DE SEGUIMIENTO' de CLAUDE.md al pie de la letra: corré `node tools/seg.mjs hoy` y `node tools/seg.mjs candidatos`, elegí como máximo 3 chats, leé cada chat ENTERO, chequeá la planilla y mandá un seguimiento distinto y adaptado a cada una. Anotá cada uno con `node tools/seg.mjs marcar`. Si dudás con alguna, salteala.");
+  busy = false; saveState();
+  if (pending.size) schedule(5000);
+}
 
 function saveState() {
   if (!process.env.STATE_KEY) return log("sin STATE_KEY: no guardo");
@@ -258,6 +271,7 @@ process.on("unhandledRejection", e => log("error ignorado:", String(e?.message |
 process.on("uncaughtException", e => log("excepción ignorada:", String(e?.message || e).slice(0, 120)));
 if (MODE === "run") {
   setInterval(() => { if (!busy) saveState(); }, 10 * 60000);
+  setInterval(() => { rondaSeguimientos().catch(e => { busy = false; log("ronda falló:", String(e?.message || e).slice(0, 80)); }); }, 5 * 60000);
   for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { log("corte: guardo"); saveState(); process.exit(0); });
   startApi();
   // al arrancar: contestar lo que haya quedado sin respuesta durante el reinicio

@@ -50,6 +50,7 @@ function adOf(inner) {
   // Promo de verano $55.000 (desde 21-12-2026): por ID del anuncio primero, después por el título. Va antes que "pdrn", porque su texto también lo nombra.
   const id = String(ad.sourceId || "");
   const codigo = id === "52568591492862" ? "F6-55" : id === "52568591493262" ? "V1-55"
+    : id === "52569469871262" ? "V3-55"
     : /masajes de regalo|facial de verano|\$?55\.?000/.test(t) ? "F6/V1-55 (promo verano)"
     : /pdrn/.test(t) ? "F1-42" : /2\s*x\s*1|vienen dos|pagan una/.test(t) ? "F3-42" : /limpieza/.test(t) ? "F2-42" : "anuncio sin identificar";
   return { codigo, txt: txt.slice(0, 200), id: ad.sourceId || ad.ctwaClid || "" };

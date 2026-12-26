@@ -31,9 +31,10 @@ async function choques(inicio, fin, ignorarId) {
   const t = await call("cal-full", [dia, dia]);
   const evs = t.split("\n").filter(l => l.trim().startsWith("{")).map(l => JSON.parse(l));
   const a = min(inicio.slice(11, 16)), b = min(fin.slice(-5));
-  return evs.filter(e => e.id !== ignorarId && e.inicio.slice(0, 10) === dia).filter(e => {
+  // Tarjetas rojas de [NO ASISTIÓ] o [CANCELÓ] quedan en el Calendar como registro, pero el horario está libre (Valentín, 26-12-2026).
+  return evs.filter(e => e.id !== ignorarId && e.inicio.slice(0, 10) === dia && !/NO ASISTI|CANCEL/i.test(e.titulo)).filter(e => {
     const s = min(e.inicio.slice(11, 16)); let f = min(e.fin.slice(-5));
-    if (!/NO OFRECER/i.test(e.titulo) && !/NO ASISTI/i.test(e.titulo)) f = Math.max(f, s + (/\+|2x1/i.test(e.titulo) ? 180 : 90));
+    if (!/NO OFRECER/i.test(e.titulo)) f = Math.max(f, s + (/\+|2x1/i.test(e.titulo) ? 180 : 90));
     return s < b && a < f;
   });
 }

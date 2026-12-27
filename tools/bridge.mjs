@@ -249,8 +249,11 @@ async function connect() {
     if (qr && MODE === "link" && !process.env.USE_QR && !pidio && !sock.authState.creds.registered) {
       pidio = true;
       const code = await sock.requestPairingCode(VE_NUM);
-      log(`CODIGO DE VINCULACION: ${code.slice(0, 4)}-${code.slice(4)}`);
-      fs.writeFileSync(path.join(TMP, "codigo.txt"), code);
+      // El repo es público: el código NO va al log. Se sube cifrado con STATE_KEY a state/codigo.enc para leerlo desde la compu (27-12-2026).
+      log("código de vinculación generado (cifrado en state/codigo.enc)");
+      fs.writeFileSync(path.join(TMP, "codigo.txt"), `${code.slice(0, 4)}-${code.slice(4)} ${new Date().toISOString()}`);
+      const r = spawnSync("bash", ["-c", `openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:STATE_KEY -in tmp/codigo.txt -out state/codigo.enc && git add state/codigo.enc && git -c user.name=ve-bot -c user.email=ve-bot@users.noreply.github.com commit -qm codigo && (git push -q || (git pull -q --rebase -X theirs && git push -q))`], { cwd: ROOT, encoding: "utf8" });
+      log("código subido", r.status);
     }
     if (qr && MODE === "run") { log("SIN SESION: hay que vincular"); process.exit(3); }
     if (connection === "open") {
@@ -286,4 +289,6 @@ if (MODE === "run") {
   setTimeout(async () => { log("fin del turno"); while (busy) await new Promise(r => setTimeout(r, 5000)); saveState(); process.exit(0); }, RUN_MS);
 }
 if (MODE === "link") setTimeout(() => { log("no se vinculó a tiempo"); process.exit(2); }, (Number(process.env.LINK_MINUTES) || 10) * 60000);
+// Vincular siempre arranca de cero: la sesión vieja (cerrada por WhatsApp) impide pedir código nuevo (27-12-2026).
+if (MODE === "link") fs.rmSync(AUTH, { recursive: true, force: true });
 connect();

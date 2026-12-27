@@ -8,10 +8,11 @@ permissions:
 jobs:
   vincular:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       STATE_KEY: ${{ secrets.STATE_KEY }}
       VE_NUM: "5491178149754"
+      LINK_MINUTES: "20"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

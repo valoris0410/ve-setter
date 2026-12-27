@@ -264,7 +264,8 @@ async function connect() {
     if (connection === "close") {
       const code = lastDisconnect?.error?.output?.statusCode;
       log("desconectado", code);
-      if (MODE === "link" && code !== DisconnectReason.restartRequired && !sock.authState.creds.me) { fs.rmSync(AUTH, { recursive: true, force: true }); log("código vencido, pido otro"); return setTimeout(connect, 3000); }
+      if (MODE === "link" && code !== DisconnectReason.restartRequired && !sock.authState.creds.registered) { pidio = false; // requestPairingCode ya llena creds.me: mirar registered (27-12-2026)
+        fs.rmSync(AUTH, { recursive: true, force: true }); log("código vencido, pido otro"); return setTimeout(connect, 3000); }
       if (code === DisconnectReason.loggedOut) { log("SESION CERRADA: hay que vincular de nuevo"); process.exit(3); }
       setTimeout(connect, 5000);
     }

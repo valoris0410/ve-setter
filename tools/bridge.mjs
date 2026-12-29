@@ -180,6 +180,32 @@ async function rondaSeguimientos() {
   if (pending.size) schedule(5000);
 }
 
+// MENSAJES PROGRAMADOS desde la compu (Valentín, 29-12-2026). state/programados.enc = JSON cifrado con STATE_KEY:
+// [{ "id": "...", "to": "549..." | "elvira", "at": "ISO con -03:00", "texts": ["...", "..."] }]. Cada id sale UNA vez, cuando llega su hora.
+const HECHOS = path.join(ROOT, "data", "programados-hechos.json");
+async function programados() {
+  if (!sock?.user) return;
+  const r = spawnSync("bash", ["-c", "git fetch -q origin main && git show origin/main:state/programados.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:STATE_KEY"], { cwd: ROOT, encoding: "utf8" });
+  if (r.status) return;
+  let lista; try { lista = JSON.parse(r.stdout); } catch { return; }
+  let hechos = []; try { hechos = JSON.parse(fs.readFileSync(HECHOS, "utf8")); } catch {}
+  for (const p of lista) {
+    if (!p.id || hechos.includes(p.id) || Date.now() < new Date(p.at).getTime()) continue;
+    hechos.push(p.id); fs.writeFileSync(HECHOS, JSON.stringify(hechos));
+    const num = p.to === "elvira" ? ELVIRA : String(p.to || "").replace(/\D/g, "");
+    if (!num || bloqueado(num)) { log("programado sin destino o bloqueado:", p.id); continue; }
+    const jid = jidOf.get(num) || `${num}@s.whatsapp.net`;
+    for (const t of p.texts || []) {
+      await sock.sendPresenceUpdate("composing", jid);
+      await new Promise(r => setTimeout(r, Math.min(8000, 1500 + t.length * 40)));
+      await sock.sendMessage(jid, { text: t });   // no va a sentIds: queda registrado como "elvira-app" (mandado por nosotros)
+      await new Promise(r => setTimeout(r, 2500));
+    }
+    await sock.sendPresenceUpdate("paused", jid);
+    log("programado enviado:", p.id);
+  }
+}
+
 function saveState() {
   if (!process.env.STATE_KEY) return log("sin STATE_KEY: no guardo");
   const r = spawnSync("bash", [path.join(ROOT, "tools/state.sh"), "save"], { cwd: ROOT, encoding: "utf8" });
@@ -276,6 +302,7 @@ process.on("unhandledRejection", e => log("error ignorado:", String(e?.message |
 process.on("uncaughtException", e => log("excepción ignorada:", String(e?.message || e).slice(0, 120)));
 if (MODE === "run") {
   setInterval(() => { if (!busy) saveState(); }, 10 * 60000);
+  setInterval(() => { programados().catch(e => log("programados falló:", String(e?.message || e).slice(0, 80))); }, 60000);
   setInterval(() => { rondaSeguimientos().catch(e => { busy = false; log("ronda falló:", String(e?.message || e).slice(0, 80)); }); }, 5 * 60000);
   for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { log("corte: guardo"); saveState(); process.exit(0); });
   startApi();

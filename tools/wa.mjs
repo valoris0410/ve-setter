@@ -3,6 +3,7 @@
 //   node tools/wa.mjs send <numero> "<texto>"
 //   node tools/wa.mjs read <numero> <message_id> [más ids]
 //   node tools/wa.mjs forward-image <numero> <archivo en tmp/> "<texto>"
+//   node tools/wa.mjs forward-audio <numero> <archivo .ogg en tmp/>
 //   node tools/wa.mjs react <numero> <message_id> <emoji>
 import { logMessage } from "./chatlog.mjs";
 const clean = n => String(n).replace(/\D/g, "");
@@ -23,6 +24,10 @@ if (cmd === "send") {
   const [to, file, ...rest] = a; const caption = rest.join(" ");
   const j = await api("/image", { to: clean(to), path: file, caption });
   logMessage(clean(to), "nosotros", `[imagen ${file}] ${caption}`, j.id); console.log("imagen enviada", j.id);
+} else if (cmd === "forward-audio") {
+  const [to, file] = a;
+  const j = await api("/audio", { to: clean(to), path: file });
+  logMessage(clean(to), "nosotros", `[audio reenviado ${file}]`, j.id); console.log("audio enviado", j.id);
 } else if (cmd === "react") {
   const [to, id, emoji] = a; await api("/react", { to: clean(to), id, emoji }); console.log("ok");
 } else { console.error("comando desconocido"); process.exit(1); }

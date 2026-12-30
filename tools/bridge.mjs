@@ -86,7 +86,8 @@ async function textOf0(m, num, inner) {
       const f = path.join(TMP, `${num}-${m.key.id}.ogg`); fs.writeFileSync(f, buf);
       const r = spawnSync("python3", [path.join(ROOT, "tools/transcribe.py"), f], { encoding: "utf8", timeout: 240000 });
       const t = (r.stdout || "").trim();
-      return t ? `[audio] ${t}` : "[audio sin transcribir]";
+      if (!t) log(`transcripción falló …${num.slice(-4)}: ${r.error ? r.error.message : ""} ${(r.stderr || "").trim().split("\n").slice(-3).join(" | ")}`);
+      return t ? `[audio guardado en tmp/${path.basename(f)}] ${t}` : `[audio sin transcribir, guardado en tmp/${path.basename(f)}]`;
     } catch { return "[audio que no se pudo descargar]"; }
   }
   if (inner.videoMessage) return `[video] ${inner.videoMessage.caption || ""}`;
@@ -232,6 +233,8 @@ function startApi() {
           await sock.sendPresenceUpdate("paused", jid);
         } else if (req.url === "/image") {
           sent = await sock.sendMessage(jid, { image: fs.readFileSync(path.resolve(ROOT, q.path)), caption: q.caption || "" });
+        } else if (req.url === "/audio") {
+          sent = await sock.sendMessage(jid, { audio: fs.readFileSync(path.resolve(ROOT, q.path)), mimetype: "audio/ogg; codecs=opus", ptt: true });
         } else if (req.url === "/read") {
           const keys = (q.ids || []).map(id => ({ remoteJid: jid, id, fromMe: false }));
           if (keys.length) await sock.readMessages(keys);
